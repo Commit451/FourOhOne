@@ -24,8 +24,8 @@ class FourOhOneAuthenticator private constructor(builder: Builder) : Authenticat
     private var callback: Callback = builder.callback
     private var retryCount: Int = builder.retryCount
 
-    override fun authenticate(route: Route, response: Response): Request? {
-        if (response.request().header(ignoreHeader) != null) {
+    override fun authenticate(route: Route?, response: Response): Request? {
+        if (response.request.header(ignoreHeader) != null) {
             //ignore this call (probably login)
             return null
         }
@@ -97,7 +97,7 @@ class FourOhOneAuthenticator private constructor(builder: Builder) : Authenticat
          * @param response the response of the 401 failure
          * @return a built request that has the correct authentication. Otherwise, null if re-authentication is not possible
          */
-        fun onReauthenticate(route: Route, response: Response): Request?
+        fun onReauthenticate(route: Route?, response: Response): Request?
 
         /**
          * Authentication has been attempted the max number of times, and seems to be impossible. This is a good time to clear credentials, and prompt the user to sign in again.
@@ -105,6 +105,6 @@ class FourOhOneAuthenticator private constructor(builder: Builder) : Authenticat
          * @param route the route of the 401 failure
          * @param response the response of the 401 failure
          */
-        fun onUnableToAuthenticate(route: Route, response: Response)
+        fun onUnableToAuthenticate(route: Route?, response: Response)
     }
 }

@@ -25,14 +25,14 @@ class FourOhOneTest {
         server.start()
 
         val fourOhOneAuthenticator = FourOhOneAuthenticator.Builder(object : FourOhOneAuthenticator.Callback {
-            override fun onReauthenticate(route: Route, response: Response): Request? {
-                val request = response.request().newBuilder()
+            override fun onReauthenticate(route: Route?, response: Response): Request? {
+                val request = response.request.newBuilder()
                         .addHeader("hi", "hi")
                         .build()
                 return request
             }
 
-            override fun onUnableToAuthenticate(route: Route, response: Response) {
+            override fun onUnableToAuthenticate(route: Route?, response: Response) {
 
             }
         })
@@ -46,7 +46,7 @@ class FourOhOneTest {
                 .build()
 
         val response = client.newCall(request).execute()
-        Assert.assertNotNull(response.request().header("hi"))
+        Assert.assertNotNull(response.request.header("hi"))
 
         server.shutdown()
     }
@@ -62,12 +62,12 @@ class FourOhOneTest {
         val countDownLatch = CountDownLatch(0)
 
         val fourOhOneAuthenticator = FourOhOneAuthenticator.Builder(object : FourOhOneAuthenticator.Callback {
-            override fun onReauthenticate(route: Route, response: Response): Request? {
+            override fun onReauthenticate(route: Route?, response: Response): Request? {
                 //just keep retrying with same stuff
-                return response.request()
+                return response.request
             }
 
-            override fun onUnableToAuthenticate(route: Route, response: Response) {
+            override fun onUnableToAuthenticate(route: Route?, response: Response) {
                 countDownLatch.countDown()
             }
         })

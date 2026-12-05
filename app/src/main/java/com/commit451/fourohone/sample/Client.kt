@@ -53,21 +53,21 @@ class Client(context: Context) {
                 return MockResponse().setResponseCode(404)
             }
         }
-        server.setDispatcher(dispatcher)
+        server.dispatcher = dispatcher
 
         val fourOhOneAuthenticator = FourOhOneAuthenticator.Builder(object : FourOhOneAuthenticator.Callback {
-            override fun onReauthenticate(route: Route, response: Response): Request? {
+            override fun onReauthenticate(route: Route?, response: Response): Request? {
                 Log.e("FourOhOneAuthenticator", "Got a 401, retrying after logging in")
                 //don't worry, already on a background thread
                 val token = login().blockingGet()
                 //don't forget to set it on the client, so that future calls do not fail
                 this@Client.token = token
-                val requestBuilder = response.request().newBuilder()
+                val requestBuilder = response.request.newBuilder()
                 addAuthentication(requestBuilder, token)
                 return requestBuilder.build()
             }
 
-            override fun onUnableToAuthenticate(route: Route, response: Response) {
+            override fun onUnableToAuthenticate(route: Route?, response: Response) {
                 //gotta post this on the main thread
                 Log.e("FourOhOneAuthenticator", "Unable to satisfy login. Relaunching user to login")
                 postOnMainThread(Runnable {
@@ -108,7 +108,7 @@ class Client(context: Context) {
             val request = Request.Builder()
                     .url(server.url(PATH_LOGIN))
                     .build()
-            val response = client.newCall(request).execute().body()!!.string()
+            val response = client.newCall(request).execute().body!!.string()
             Single.just(response)
         }
     }
@@ -123,7 +123,7 @@ class Client(context: Context) {
             val request = Request.Builder()
                     .url(server.url(PATH_RESOURCE))
                     .build()
-            val response = client.newCall(request).execute().body()!!.string()
+            val response = client.newCall(request).execute().body!!.string()
             Single.just(response)
         }
     }
@@ -138,7 +138,7 @@ class Client(context: Context) {
             val request = Request.Builder()
                     .url(server.url(PATH_OTHER_RESOURCE))
                     .build()
-            val response = client.newCall(request).execute().body()!!.string()
+            val response = client.newCall(request).execute().body!!.string()
             Single.just(response)
         }
     }
