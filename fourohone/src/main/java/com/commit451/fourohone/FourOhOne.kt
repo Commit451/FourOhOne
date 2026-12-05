@@ -8,7 +8,7 @@ internal object FourOhOne {
         var theResponse = response
         var result = 1
         while (true) {
-            val priorResponse = theResponse.priorResponse() ?: break
+            val priorResponse = theResponse.priorResponse ?: break
             theResponse = priorResponse
             result++
         }

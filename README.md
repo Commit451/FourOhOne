@@ -1,6 +1,6 @@
 # FourOhOne
 
-[![Build Status](https://travis-ci.org/Commit451/FourOhOne.svg?branch=master)](https://travis-ci.org/Commit451/FourOhOne) [![](https://jitpack.io/v/Commit451/FourOhOne.svg)](https://jitpack.io/#Commit451/FourOhOne)
+[![Build](https://github.com/Commit451/FourOhOne/actions/workflows/ci.yml/badge.svg)](https://github.com/Commit451/FourOhOne/actions/workflows/ci.yml) [![](https://jitpack.io/v/Commit451/FourOhOne.svg)](https://jitpack.io/#Commit451/FourOhOne)
 
 `401` errors can be a pain to deal with. Do we retry auth? Do we refresh the user token? Do we show UI for the user to sign in again?
 
