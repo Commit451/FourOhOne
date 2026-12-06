@@ -108,7 +108,7 @@ class Client(context: Context) {
             val request = Request.Builder()
                     .url(server.url(PATH_LOGIN))
                     .build()
-            val response = client.newCall(request).execute().body!!.string()
+            val response = client.newCall(request).execute().body.string()
             Single.just(response)
         }
     }
@@ -123,7 +123,7 @@ class Client(context: Context) {
             val request = Request.Builder()
                     .url(server.url(PATH_RESOURCE))
                     .build()
-            val response = client.newCall(request).execute().body!!.string()
+            val response = client.newCall(request).execute().body.string()
             Single.just(response)
         }
     }
@@ -138,7 +138,7 @@ class Client(context: Context) {
             val request = Request.Builder()
                     .url(server.url(PATH_OTHER_RESOURCE))
                     .build()
-            val response = client.newCall(request).execute().body!!.string()
+            val response = client.newCall(request).execute().body.string()
             Single.just(response)
         }
     }

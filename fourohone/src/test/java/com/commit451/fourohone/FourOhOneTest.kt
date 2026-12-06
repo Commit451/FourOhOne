@@ -45,10 +45,14 @@ class FourOhOneTest {
                 .url(server.url(""))
                 .build()
 
-        val response = client.newCall(request).execute()
-        Assert.assertNotNull(response.request.header("hi"))
-
-        server.shutdown()
+        try {
+            client.newCall(request).execute().use { response ->
+                Assert.assertEquals(200, response.code)
+                Assert.assertNotNull(response.request.header("hi"))
+            }
+        } finally {
+            server.shutdown()
+        }
     }
 
     @Test
@@ -59,7 +63,7 @@ class FourOhOneTest {
         server.enqueue(MockResponse().setResponseCode(401))
         server.start()
 
-        val countDownLatch = CountDownLatch(0)
+        val countDownLatch = CountDownLatch(1)
 
         val fourOhOneAuthenticator = FourOhOneAuthenticator.Builder(object : FourOhOneAuthenticator.Callback {
             override fun onReauthenticate(route: Route?, response: Response): Request? {
@@ -80,10 +84,13 @@ class FourOhOneTest {
                 .url(server.url(""))
                 .build()
 
-        client.newCall(request).execute()
-
-        countDownLatch.await(5, TimeUnit.SECONDS)
-
-        server.shutdown()
+        try {
+            client.newCall(request).execute().use { response ->
+                Assert.assertEquals(401, response.code)
+            }
+            Assert.assertTrue("Unable-to-authenticate callback was not invoked", countDownLatch.await(5, TimeUnit.SECONDS))
+        } finally {
+            server.shutdown()
+        }
     }
 }

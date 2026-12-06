@@ -6,6 +6,7 @@ import okhttp3.Response
 import okhttp3.Route
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import org.junit.Assert
 import org.junit.Test
 import java.lang.RuntimeException
 import java.util.concurrent.CountDownLatch
@@ -44,9 +45,13 @@ class ConfigurationTest {
                 .header(FourOhOneAuthenticator.HEADER_IGNORE, "true")
                 .build()
 
-        client.newCall(request).execute()
-
-        server.shutdown()
+        try {
+            client.newCall(request).execute().use { response ->
+                Assert.assertEquals(401, response.code)
+            }
+        } finally {
+            server.shutdown()
+        }
     }
 
     @Test
@@ -58,7 +63,7 @@ class ConfigurationTest {
         server.enqueue(MockResponse().setResponseCode(401))
         server.start()
 
-        val countDownLatch = CountDownLatch(0)
+        val countDownLatch = CountDownLatch(1)
 
         val fourOhOneAuthenticator = FourOhOneAuthenticator.Builder(object : FourOhOneAuthenticator.Callback {
 
@@ -80,10 +85,13 @@ class ConfigurationTest {
                 .url(server.url(""))
                 .build()
 
-        client.newCall(request).execute()
-
-        countDownLatch.await(5, TimeUnit.SECONDS)
-
-        server.shutdown()
+        try {
+            client.newCall(request).execute().use { response ->
+                Assert.assertEquals(401, response.code)
+            }
+            Assert.assertTrue("Unable-to-authenticate callback was not invoked", countDownLatch.await(5, TimeUnit.SECONDS))
+        } finally {
+            server.shutdown()
+        }
     }
 }
